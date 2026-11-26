@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flask a Vercelen</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <p class="badge">Python + Flask</p>
+      <h1>Egyszerű Flask oldal</h1>
+      <p class="lead">
+        Ez a kezdőlap Vercelre van felkészítve. Alatta egy kis űrlap
+        kipróbálja a JSON API-t, amit szintén ez a Flask app szolgál ki.
+      </p>
+      <div class="actions">
+        <a class="btn" href="#demo">Próbáld ki</a>
+        <a class="btn ghost" href="/api/hello">/api/hello</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="cards">
+      <article class="card">
+        <h2>Egyszerű</h2>
+        <p>Egyetlen Flask app, egy HTML sablon és egy CSS fájl.</p>
+      </article>
+      <article class="card">
+        <h2>Szerveroldali</h2>
+        <p>A Jinja2 sablonokat a Flask rendereli, nem statikus HTML.</p>
+      </article>
+      <article class="card">
+        <h2>Deployolható</h2>
+        <p>A <code>vercel.json</code> és a <code>requirements.txt</code> készen áll.</p>
+      </article>
+    </section>
+
+    <section id="demo" class="card demo">
+      <h2>API demó</h2>
+      <p>Írd be a neved, és a <code>POST /api/greet</code> végpont válaszol.</p>
+      <form id="greet-form">
+        <input id="name" name="name" type="text" placeholder="A neved" autocomplete="off" required />
+        <button class="btn" type="submit">Küldés</button>
+      </form>
+      <p id="result" class="result" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="container">
+    <p>Készült Flaskkal · üzemeltetve Vercelen</p>
+  </footer>
+
+  <script>
+    const form = document.getElementById("greet-form");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      result.textContent = "Küldés...";
+      result.classList.remove("error");
+
+      try {
+        const response = await fetch("/api/greet", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: document.getElementById("name").value }),
+        });
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || "Hiba történt");
+
+        result.textContent = data.message;
+      } catch (error) {
+        result.textContent = error.message;
+        result.classList.add("error");
+      }
+    });
+  </script>
+</body>
+</html>
