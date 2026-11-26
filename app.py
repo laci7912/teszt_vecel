@@ -2,6 +2,8 @@ from datetime import datetime
 
 from flask import Flask, jsonify, render_template, request
 
+# A Vercel a projekt gyökerében keresi az "app" nevű Flask példányt,
+# és minden beérkező kérést ennek ad át (nincs szükség rewrites-re).
 app = Flask(__name__)
 
 
@@ -29,5 +31,5 @@ def greet():
     return jsonify(message=f"Szia, {name}!")
 
 
-# Vercel Python runtime entrypoint
-app = app
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)

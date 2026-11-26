@@ -5,11 +5,10 @@ Egyszerű Flask oldal, Vercel deployra felkészítve.
 ## Fájlok
 
 ```
-api/index.py            # Flask app (Vercel entrypoint)
-api/templates/index.html
-api/static/style.css
+app.py                  # Flask app (a Vercel innen veszi az "app" példányt)
+templates/index.html    # kezdőlap
+static/style.css        # stílus
 requirements.txt
-vercel.json
 run.py                  # helyi futtatás
 ```
 
@@ -26,19 +25,22 @@ Ezután: http://127.0.0.1:5000
 
 ## Végpontok
 
-| Metódus | Útvonal      | Leírás                          |
-| ------- | ------------ | ------------------------------- |
-| GET     | `/`          | Kezdőlap                        |
-| GET     | `/api/hello` | JSON üdvözlés időbélyeggel      |
-| POST    | `/api/greet` | `{"name": "..."}` → üdvözlés    |
+| Metódus | Útvonal      | Leírás                       |
+| ------- | ------------ | ---------------------------- |
+| GET     | `/`          | Kezdőlap                     |
+| GET     | `/api/hello` | JSON üdvözlés időbélyeggel   |
+| POST    | `/api/greet` | `{"name": "..."}` → üdvözlés |
 
 ## Deploy Vercelre
 
 ```bash
-npm i -g vercel   # ha még nincs
-vercel            # előnézet
-vercel --prod     # éles
+npx vercel            # előnézet
+npx vercel --prod     # éles
 ```
 
-A `vercel.json` minden kérést az `api/index.py` Flask apphoz irányít,
-így a Flask maga szolgálja ki a sablonokat és a statikus fájlokat.
+A Vercel Python runtime a projekt gyökerében keresi az `app` nevű
+Flask példányt és minden kérést annak ad át, ezért **nem kell**
+`vercel.json` és nem kell `rewrites`. A korábbi `api/index.py` +
+`rewrites` felállás azért adott 404-et, mert a rewrite lecserélte a
+kérés útvonalát (`/` → `/api/index`), így a Flask egyik saját route-ját
+sem találta.
